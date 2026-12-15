@@ -1,0 +1,23 @@
+spring:
+  application:
+    name: mehdi
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/train_db
+    username: mehdi
+    password: qBG#)@ZM86*g65uo]P#3*Qz_Fd
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+    properties:
+      hibernate:
+        format_sql: true
+
+jwt:
+  secret: 9DdaXHLP9GTpkdhixAFwaXjbAz7dhH5Oc/w88wkQYOg=
+  expiration: 604800000
+  cookie-name: "access_token"
