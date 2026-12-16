@@ -29,10 +29,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,22 +47,39 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MainPage(
     modifier: Modifier = Modifier,
-    state: SessionState,
+    viewModel: SessionViewModel,
     onLogoutClick: () -> Unit,
     onCheckSession: () -> Unit,
     loginNavigation: () -> Unit
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
+    val state = viewModel.state.collectAsStateWithLifecycle().value
+    val snackBarHostState = remember { SnackbarHostState() }
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
+
+        LaunchedEffect(viewModel) {
+            viewModel.events.collect { event ->
+                when(event){
+                    is SessionEvent.ShowSnackBar -> snackBarHostState.showSnackbar(event.message)
+                }
+            }
+        }
+
         Scaffold(
             modifier = modifier.fillMaxSize(),
             containerColor = MaterialTheme.colorScheme.surface,
+            snackbarHost = {
+                SnackbarHost(
+                    hostState = snackBarHostState
+                )
+            },
             topBar = {
                 TopAppBar(
                     title = { Text("صفحه اصلی") },
@@ -107,15 +127,16 @@ fun MainPage(
                             ) {
                                 when (state) {
                                     is SessionState.Authenticated -> {
+                                        val user = state.user
                                         Row(
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .padding(horizontal = 16.dp, vertical = 12.dp),
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            val displayName = state.user.name
+                                            val displayName = user.name
                                                 ?.takeIf { it.isNotBlank() }
-                                                ?: state.user.username
+                                                ?: user.username
 
                                             Box(
                                                 modifier = Modifier
@@ -141,7 +162,7 @@ fun MainPage(
                                                     overflow = TextOverflow.Ellipsis
                                                 )
                                                 Text(
-                                                    text = "@${state.user.username}",
+                                                    text = "@${user.username}",
                                                     style = MaterialTheme.typography.bodySmall,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                                     maxLines = 1,

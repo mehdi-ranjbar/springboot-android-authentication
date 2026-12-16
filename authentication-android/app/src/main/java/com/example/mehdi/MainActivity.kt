@@ -106,9 +106,7 @@ class MainActivity : ComponentActivity() {
                                         onLoginSuccess = {
                                             sessionViewModel.checkSession()
                                             navBack.removeAll {
-                                                it is RegisterRoute
-                                                it is LoginRoute
-                                                it is HomeRoute
+                                                it is RegisterRoute || it is LoginRoute || it is HomeRoute
                                             }
                                             navBack.add(0, HomeRoute)
                                         }
@@ -143,7 +141,7 @@ class MainActivity : ComponentActivity() {
                                         loginNavigation = {
                                             navBack.add(LoginRoute)
                                         },
-                                        state = sessionState.value,
+                                        viewModel = sessionViewModel,
                                         onLogoutClick = sessionViewModel::logout,
                                         onCheckSession = sessionViewModel::checkSession
                                     )
